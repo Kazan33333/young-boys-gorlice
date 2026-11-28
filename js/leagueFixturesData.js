@@ -129,12 +129,12 @@ export const leagueFixturesData = {
         { date: "21.11.2026 10:30", team: "Young Boys Gorlice - MK Ubezpieczenia Gorlice", score: "1 - 1", scorers: "D. Głowacki - M. Żmigrodzki" },
         { date: "21.11.2026 11:30", team: "LKS Wójtowa - Aserek Team", score: "6 - 1", scorers: "P. Alibożek 3, K. Chmiel, S. Buś, R. Rybczyk - D. Klimek" },
 
-        { date: "28.11.2026 14:30", team: "Aserek Team - FC Górki", score: "", scorers: "" },
-        { date: "28.11.2026 15:00", team: "Silvestria - LKS Wójtowa", score: "", scorers: "" },
-        { date: "28.11.2026 15:30", team: "MK Ubezpieczenia Gorlice - FC Górki", score: "", scorers: "" },
-        { date: "28.11.2026 16:00", team: "Aserek Team - Silvestria", score: "", scorers: "" },
-        { date: "28.11.2026 16:30", team: "LKS Wójtowa - MK Ubezpieczenia Gorlice", score: "", scorers: "" },
-        { date: "28.11.2026 17:00", team: "FC Kozy - Young Boys Gorlice", score: "1 - 5", scorers: "? - K. Brzozowski 2, K. Kazanowski, M. Nowak, J. Paszyński" },
+        { date: "28.11.2026 14:30", team: "Aserek Team - FC Górki", score: "1 - 8", scorers: "D. Klimek - M. Gliński 3, J. Gliński 2, K. Święs 2, P. Durlak" },
+        { date: "28.11.2026 15:00", team: "Silvestria - LKS Wójtowa", score: "1 - 3", scorers: "R. Korba - S. Buś 2, P. Alibożek" },
+        { date: "28.11.2026 15:30", team: "MK Ubezpieczenia Gorlice - FC Górki", score: "2 - 8", scorers: "D. Trzyna, D. Nosal - J. Gliński 5, M. Gliński 2, K. Święs" },
+        { date: "28.11.2026 16:00", team: "Aserek Team - Silvestria", score: "3 - 5", scorers: "K. Karpiński, H. Konieczny, K. Sojka - J. Hajduk 2, P. Sekuła, J. Roman, K. Król" },
+        { date: "28.11.2026 16:30", team: "LKS Wójtowa - MK Ubezpieczenia Gorlice", score: "2 - 3", scorers: "S. Buś, P. Alibożek - D. Nosal 3" },
+        { date: "28.11.2026 17:00", team: "FC Kozy - Young Boys Gorlice", score: "1 - 5", scorers: "M. Dziedzic - K. Brzozowski 2, K. Kazanowski, J. Paszyński, M. Nowak" },
 
         { date: "06.12.2026 13:30", team: "MK Ubezpieczenia Gorlice - FC Kozy", score: "", scorers: "" },
         { date: "06.12.2026 14:00", team: "LKS Wójtowa - Young Boys Gorlice", score: "", scorers: "" },
