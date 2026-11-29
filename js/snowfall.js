@@ -48,14 +48,14 @@
         const FPS = 30;
         const FRAME_TIME = 1000 / FPS;
 
-        // Ustawienia warstwy śniegu.
         host.style.left = "0px";
         host.style.right = "auto";
         host.style.bottom = "auto";
 
-        // Płynne przejście przy zmianie warstwy.
         host.style.transition = "opacity 300ms ease";
         host.style.opacity = "1";
+
+        const LAYER_TRANSITION_OPACITY = 0.45;
 
         let modalLayerActive = false;
         let layerTransitionPending = false;
@@ -90,7 +90,6 @@
             };
         }
 
-        // Rysowanie wszystkich aktualnych płatków.
         function renderParticles() {
             ctx.clearRect(0, 0, width, height);
 
@@ -128,13 +127,11 @@
             ctx.globalAlpha = 1;
         }
 
-        // Dopasowanie canvas do wymiarów strony.
         function resize() {
             width = window.innerWidth;
 
             host.style.width = `${width}px`;
 
-            // Usuwamy poprzednią wysokość przed pomiarem dokumentu.
             host.style.removeProperty("height");
 
             height = Math.max(
@@ -154,7 +151,6 @@
             const newWidth = Math.max(1, Math.round(width * dpr));
             const newHeight = Math.max(1, Math.round(height * dpr));
 
-            // Zmiana rozmiaru bitmapy tylko wtedy, gdy jest potrzebna.
             if (
                 canvas.width !== newWidth ||
                 canvas.height !== newHeight
@@ -165,7 +161,6 @@
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
 
-            // Dopasowanie liczby płatków bez resetowania istniejących.
             const count = clamp(
                 Math.round(width * height / 8000),
                 70,
@@ -180,7 +175,6 @@
                 particles.pop();
             }
 
-            // Natychmiastowe odrysowanie po zmianie rozmiaru.
             renderParticles();
         }
 
@@ -193,7 +187,6 @@
             });
         }
 
-        // Ustawienie właściwego z-index dla śniegu.
         function applyModalLayer() {
             if (modalLayerActive) {
                 const backdrop = document.querySelector(
@@ -219,42 +212,18 @@
             }
         }
 
-        // Zmiana warstwy z płynnym wygaszaniem.
         function setModalLayer(active) {
             if (active === modalLayerActive) return;
 
             modalLayerActive = active;
 
-            const currentOpacity = Number.parseFloat(
-                window.getComputedStyle(host).opacity
-            );
-
-            // Jeżeli śnieg jest już niewidoczny,
-            // możemy od razu zmienić warstwę.
-            if (currentOpacity <= 0.001) {
-                layerTransitionPending = false;
-
-                applyModalLayer();
-
-                requestAnimationFrame(() => {
-                    if (
-                        Number.parseFloat(
-                            window.getComputedStyle(host).opacity
-                        ) <= 0.001
-                    ) {
-                        host.style.opacity = "1";
-                    }
-                });
-
-                return;
-            }
-
-            // Najpierw wygaszamy śnieg.
             layerTransitionPending = true;
-            host.style.opacity = "0";
+
+            host.style.opacity = String(
+                LAYER_TRANSITION_OPACITY
+            );
         }
 
-        // Po wygaszeniu zmieniamy warstwę i pokazujemy śnieg ponownie.
         host.addEventListener("transitionend", (event) => {
             if (
                 event.target !== host ||
@@ -282,8 +251,6 @@
         function handleModalShow() {
             setModalLayer(true);
 
-            // Jeśli otwarcie modala zostało anulowane,
-            // przywracamy pierwotną warstwę.
             requestAnimationFrame(() => {
                 if (!document.body.classList.contains("modal-open")) {
                     setModalLayer(false);
@@ -299,7 +266,6 @@
             setModalLayer(true);
         }
 
-        // Aktualizacja wiatru.
         function updateWind(dt) {
             if (elapsed >= nextGust) {
                 const strongGust = Math.random() < 0.18;
@@ -316,7 +282,6 @@
                 (1 - Math.exp(-dt * 0.55));
         }
 
-        // Główna animacja.
         function draw(timestamp) {
             if (!running) return;
 
@@ -386,7 +351,6 @@
             }
         }
 
-        // Obserwowanie zawartości strony.
         const content = document.querySelector("main") || document.body;
 
         const resizeObserver = new ResizeObserver(scheduleResize);
@@ -403,7 +367,6 @@
             passive: true
         });
 
-        // Obserwowanie otwierania i zamykania modali Bootstrapa.
         const modalObserver = new MutationObserver(updateModalLayer);
 
         modalObserver.observe(document.body, {
@@ -421,11 +384,9 @@
             handleModalHidePrevented
         );
 
-        // Pierwsze ustawienie rozmiaru i warstwy.
         resize();
         updateModalLayer();
 
-        // Kontrola widoczności animacji.
         const intersectionObserver = new IntersectionObserver(
             ([entry]) => {
                 visible = entry.isIntersecting;
