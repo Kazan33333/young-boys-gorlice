@@ -128,7 +128,10 @@
         }
 
         function resize() {
-            width = window.innerWidth;
+
+            const previousWidth = width;
+
+            width = Math.max(1, window.innerWidth);
 
             host.style.width = `${width}px`;
 
@@ -143,6 +146,25 @@
 
             host.style.height = `${height}px`;
 
+            // Przeliczenie współrzędnych X istniejących płatków.
+            // Zapobiega skupieniu śniegu po lewej stronie
+            // po zmianie rozmiaru okna lub uruchomieniu PWA.
+            if (previousWidth <= 1) {
+
+                particles.forEach(p => {
+                    p.x = random(0, width);
+                });
+
+            } else if (previousWidth !== width) {
+
+                const scale = width / previousWidth;
+
+                particles.forEach(p => {
+                    p.x = clamp(p.x * scale, 0, width);
+                });
+
+            }
+
             const dpr = Math.min(
                 window.devicePixelRatio || 1,
                 1
@@ -155,10 +177,12 @@
                 canvas.width !== newWidth ||
                 canvas.height !== newHeight
             ) {
+
                 canvas.width = newWidth;
                 canvas.height = newHeight;
 
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
             }
 
             const count = clamp(
@@ -176,6 +200,7 @@
             }
 
             renderParticles();
+
         }
 
         function scheduleResize() {
@@ -366,6 +391,20 @@
         window.addEventListener("resize", scheduleResize, {
             passive: true
         });
+
+        window.addEventListener("orientationchange", scheduleResize, {
+            passive: true
+        });
+
+        window.addEventListener("pageshow", scheduleResize, {
+            passive: true
+        });
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", scheduleResize, {
+                passive: true
+            });
+        }
 
         const modalObserver = new MutationObserver(updateModalLayer);
 
