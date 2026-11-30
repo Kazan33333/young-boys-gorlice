@@ -447,3 +447,19 @@ th:nth-child(3) { width: 15%; }
     width: 90px;
     height: 90px;
 }
+
+.scorers-row > td {
+    padding: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+}
+
+.scorers-content {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.scorers-content-inner {
+    padding: 8px 12px;
+}
