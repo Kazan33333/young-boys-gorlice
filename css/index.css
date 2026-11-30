@@ -455,9 +455,9 @@ th:nth-child(3) { width: 15%; }
 }
 
 .scorers-content {
-    height: 0;
-    opacity: 0;
+    max-height: 0;
     overflow: hidden;
+    transition: max-height 1s ease-in-out;
 }
 
 .scorers-content-inner {

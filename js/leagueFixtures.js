@@ -17,9 +17,6 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentSeason = "2026/27";
     let currentTableIndex = 0;
 
-    // Przechowywanie aktywnych animacji strzelców
-    const scorerAnimations = new WeakMap();
-
     if (seasonDropdownButton) {
         seasonDropdownButton.textContent = currentSeason;
     }
@@ -37,7 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // ROZWIJANIE STRZELCÓW
+    // ROZWIJANIE I ZWIJANIE STRZELCÓW
     // ==================================================
 
     function toggleScorers(trMatch, trScorers) {
@@ -48,127 +45,54 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const roundBody = trMatch.closest(".round-body");
 
-        // Sprawdzenie aktualnego stanu
         const isOpening = !trScorers.classList.contains("open");
-
-        // Aktualna wysokość
-        const currentHeight = content.getBoundingClientRect().height;
-
-        // Aktualna przezroczystość
-        const currentOpacity = Number.parseFloat(
-            window.getComputedStyle(content).opacity
-        ) || 0;
-
-        // Przerwanie poprzedniej animacji
-        const previousAnimation = scorerAnimations.get(content);
-
-        if (previousAnimation) {
-            previousAnimation.cancel();
-        }
-
-        // Zachowanie aktualnego stanu wizualnego
-        content.style.height = `${currentHeight}px`;
-        content.style.opacity = currentOpacity;
 
         if (isOpening) {
 
-            // Rozwijanie
+            // Pokazanie wiersza przed rozpoczęciem animacji.
             trScorers.style.display = "table-row";
 
+        }
+
+        // Aktualna wysokość, również podczas trwającej animacji.
+        const currentHeight = content.getBoundingClientRect().height;
+
+        // Ustawienie aktualnej wysokości jako punktu początkowego.
+        content.style.maxHeight = `${currentHeight}px`;
+
+        // Otwarta kolejka nie może ograniczać wysokości wiersza strzelców.
+        if (roundBody && roundBody.classList.contains("open")) {
+            roundBody.style.maxHeight = "none";
+        }
+
+        if (isOpening) {
+
+            // Rozwijanie.
             trScorers.classList.add("open");
 
             trScorers.setAttribute("aria-hidden", "false");
             trMatch.setAttribute("aria-expanded", "true");
 
+            // Wymuszenie przeliczenia układu.
+            void content.offsetHeight;
+
+            // Rozwijanie do rzeczywistej wysokości zawartości.
+            content.style.maxHeight = `${content.scrollHeight}px`;
+
         } else {
 
-            // Zwijanie
+            // Wymuszenie przeliczenia układu przed zwijaniem.
+            void content.offsetHeight;
+
+            // Zwijanie.
             trScorers.classList.remove("open");
 
             trScorers.setAttribute("aria-hidden", "true");
             trMatch.setAttribute("aria-expanded", "false");
 
+            content.style.maxHeight = "0px";
+
         }
-
-        // Otwarta kolejka musi mieć możliwość automatycznego
-        // dopasowania wysokości podczas animowania strzelców.
-        if (roundBody && roundBody.classList.contains("open")) {
-            roundBody.style.maxHeight = "none";
-        }
-
-        // Przeliczenie układu
-        void content.offsetHeight;
-
-        // Docelowa wysokość
-        const targetHeight = isOpening
-            ? content.scrollHeight
-            : 0;
-
-        // Czas animacji
-        const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
-
-        const distance = Math.abs(targetHeight - currentHeight);
-
-        const duration = reducedMotion
-            ? 0
-            : Math.max(
-                120,
-                450 * distance / Math.max(currentHeight, targetHeight, 1)
-            );
-
-        // Animacja wysokości i przezroczystości
-        const animation = content.animate(
-            [
-                {
-                    height: `${currentHeight}px`,
-                    opacity: currentOpacity
-                },
-                {
-                    height: `${targetHeight}px`,
-                    opacity: isOpening ? 1 : 0
-                }
-            ],
-            {
-                duration: duration,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                fill: "forwards"
-            }
-        );
-
-        scorerAnimations.set(content, animation);
-
-        // Zakończenie animacji
-        animation.onfinish = () => {
-
-            // Sprawdzenie, czy animacja jest nadal aktualna
-            if (scorerAnimations.get(content) !== animation) {
-                return;
-            }
-
-            if (isOpening) {
-
-                // Po rozwinięciu automatyczna wysokość
-                content.style.height = "auto";
-                content.style.opacity = "1";
-
-            } else {
-
-                // Po zwinięciu ukrycie wiersza
-                content.style.height = "0px";
-                content.style.opacity = "0";
-
-                trScorers.style.display = "none";
-
-            }
-
-            scorerAnimations.delete(content);
-
-            // Usunięcie efektu animacji po zapisaniu stanu końcowego
-            animation.cancel();
-
-        };
 
     }
 
@@ -555,7 +479,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             roundDiv.classList.add("round");
 
-            // Nagłówek kolejki
+            // Nagłówek kolejki.
             const header = document.createElement("div");
 
             header.classList.add("round-header");
@@ -578,7 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             roundDiv.appendChild(header);
 
-            // Zawartość kolejki
+            // Zawartość kolejki.
             const body = document.createElement("div");
 
             body.classList.add("round-body");
@@ -588,6 +512,7 @@ document.addEventListener("DOMContentLoaded", function () {
             body.addEventListener("transitionend", event => {
 
                 if (
+                    event.target === body &&
                     event.propertyName === "max-height" &&
                     body.classList.contains("open")
                 ) {
@@ -610,7 +535,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-            // Tabela
+            // Tabela.
             const table = document.createElement("table");
 
             table.className = "table table-dark table-striped table-hover";
@@ -637,7 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const tbody = document.createElement("tbody");
 
-            // Generowanie meczów
+            // Generowanie meczów.
             rounds[date].forEach(match => {
 
                 const highlightedTeam = highlightClub(match.team);
@@ -650,7 +575,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     ? match.scorers
                     : `<span data-i18n="table.noData">${translations[currentLang]["table.noData"]}</span>`;
 
-                // Wiersz meczu
+                // Wiersz meczu.
                 const trMatch = document.createElement("tr");
 
                 trMatch.classList.add("match-row");
@@ -667,7 +592,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 tbody.appendChild(trMatch);
 
-                // Wiersz strzelców
+                // Wiersz strzelców.
                 const trScorers = document.createElement("tr");
 
                 trScorers.classList.add("scorers-row");
@@ -688,7 +613,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 tbody.appendChild(trScorers);
 
-                // Kliknięcie meczu
+                // Obsługa zakończenia animacji strzelców.
+                const content = trScorers.querySelector(".scorers-content");
+
+                content.addEventListener("transitionend", event => {
+
+                    if (
+                        event.target !== content ||
+                        event.propertyName !== "max-height"
+                    ) {
+                        return;
+                    }
+
+                    if (trScorers.classList.contains("open")) {
+
+                        // Po rozwinięciu brak ograniczenia wysokości.
+                        content.style.maxHeight = "none";
+
+                    } else {
+
+                        // Ukrycie wiersza dopiero po zakończeniu zwijania.
+                        trScorers.style.display = "none";
+
+                    }
+
+                });
+
+                // Kliknięcie meczu.
                 trMatch.addEventListener("click", () => {
 
                     toggleScorers(trMatch, trScorers);
@@ -705,7 +656,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             container.appendChild(roundDiv);
 
-            // Rozwijanie i zwijanie całej kolejki
+            // Rozwijanie i zwijanie całej kolejki.
             header.addEventListener("click", () => {
 
                 const isCurrentlyOpen = body.classList.contains("open");
@@ -714,10 +665,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (isCurrentlyOpen) {
 
-                    // Zamykanie kolejki
+                    // Zamykanie kolejki.
                     body.style.maxHeight = body.scrollHeight + "px";
 
-                    // Wymuszenie przeliczenia układu
+                    // Wymuszenie przeliczenia układu.
                     void body.offsetHeight;
 
                     requestAnimationFrame(() => {
@@ -732,7 +683,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 } else {
 
-                    // Otwieranie kolejki
+                    // Otwieranie kolejki.
                     body.classList.add("open");
 
                     body.style.maxHeight = body.scrollHeight + "px";
@@ -745,7 +696,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // PDF
+        // PDF.
         if (pdfLink) {
 
             pdfLink.href =
@@ -753,7 +704,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Medal
+        // Medal.
         if (medalIcon) {
 
             medalIcon.src =
@@ -881,16 +832,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
         infoText.style.fontWeight = "bold";
 
-        infoText.textContent =
-            standingsData[currentSeason].tables[currentTableIndex].title;
-
         const prev = document.createElement("button");
 
         prev.className = "btn btn-dark btn-sm";
 
         prev.innerHTML = '<i class="bi bi-caret-left-fill"></i>';
 
-        prev.onclick = () => {
+        const next = document.createElement("button");
+
+        next.className = "btn btn-dark btn-sm";
+
+        next.innerHTML = '<i class="bi bi-caret-right-fill"></i>';
+
+        function updateInfo() {
+
+            const table = standingsData[currentSeason].tables[currentTableIndex];
+
+            infoText.textContent = table.titleKey
+                ? translations[currentLang][table.titleKey]
+                : table.title || "";
+
+            renderMultiTable(table);
+
+            prev.disabled = currentTableIndex === 0;
+            next.disabled = currentTableIndex === totalTables - 1;
+
+        }
+
+        prev.addEventListener("click", () => {
 
             if (currentTableIndex > 0) {
 
@@ -900,15 +869,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-        };
+        });
 
-        const next = document.createElement("button");
-
-        next.className = "btn btn-dark btn-sm";
-
-        next.innerHTML = '<i class="bi bi-caret-right-fill"></i>';
-
-        next.onclick = () => {
+        next.addEventListener("click", () => {
 
             if (currentTableIndex < totalTables - 1) {
 
@@ -918,18 +881,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-        };
-
-        function updateInfo() {
-
-            infoText.textContent =
-                standingsData[currentSeason].tables[currentTableIndex].title;
-
-            renderMultiTable(
-                standingsData[currentSeason].tables[currentTableIndex]
-            );
-
-        }
+        });
 
         navDiv.appendChild(prev);
 
@@ -938,6 +890,8 @@ document.addEventListener("DOMContentLoaded", function () {
         navDiv.appendChild(next);
 
         modalBody.prepend(navDiv);
+
+        updateInfo();
 
     }
 
@@ -961,9 +915,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             loadStandings();
 
-            new bootstrap.Modal(
+            const modal = new bootstrap.Modal(
                 document.getElementById("resultsModal")
-            ).show();
+            );
+
+            modal.show();
 
         });
 

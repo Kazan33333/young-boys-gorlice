@@ -21,9 +21,6 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentSeason = "2026/27";
     let currentTableIndex = 0;
 
-    // Przechowuje aktywne animacje, aby można je było płynnie przerywać.
-    const scorerAnimations = new WeakMap();
-
     function t(key) {
         return translations[currentLang]?.[key] || key;
     }
@@ -68,7 +65,62 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // WYNIKI I ROZWIJANIE STRZELCÓW
+    // ROZWIJANIE I ZWIJANIE STRZELCÓW
+    // ==================================================
+
+    function toggleScorers(trMatch, trScorers) {
+
+        const content = trScorers.querySelector(".scorers-content");
+
+        if (!content) return;
+
+        const isOpening = !trScorers.classList.contains("open");
+
+        if (isOpening) {
+
+            // Pokazanie wiersza przed rozpoczęciem animacji.
+            trScorers.style.display = "table-row";
+
+        }
+
+        // Aktualna wysokość, również podczas trwającej animacji.
+        const currentHeight = content.getBoundingClientRect().height;
+
+        // Ustawienie aktualnej wysokości jako punktu początkowego.
+        content.style.maxHeight = `${currentHeight}px`;
+
+        if (isOpening) {
+
+            trScorers.classList.add("open");
+
+            trScorers.setAttribute("aria-hidden", "false");
+            trMatch.setAttribute("aria-expanded", "true");
+
+            // Wymuszenie przeliczenia układu.
+            void content.offsetHeight;
+
+            // Rozwijanie do rzeczywistej wysokości zawartości.
+            content.style.maxHeight = `${content.scrollHeight}px`;
+
+        } else {
+
+            // Wymuszenie przeliczenia układu przed zwijaniem.
+            void content.offsetHeight;
+
+            trScorers.classList.remove("open");
+
+            trScorers.setAttribute("aria-hidden", "true");
+            trMatch.setAttribute("aria-expanded", "false");
+
+            // Zwijanie.
+            content.style.maxHeight = "0px";
+
+        }
+
+    }
+
+    // ==================================================
+    // WYNIKI
     // ==================================================
 
     function updateTable(season) {
@@ -108,7 +160,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 : `<span data-i18n="table.noData">${t("table.noData")}</span>`;
 
             return `
-                <tr class="match-row" data-index="${index}"
+                <tr class="match-row"
+                    data-index="${index}"
                     style="cursor: pointer;"
                     aria-expanded="false">
 
@@ -136,7 +189,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }).join("");
 
-        // Obsługa kliknięcia meczu
+        // Obsługa zakończenia animacji strzelców.
+        tableBody.querySelectorAll(".scorers-row").forEach(scorerRow => {
+
+            const content = scorerRow.querySelector(".scorers-content");
+
+            content.addEventListener("transitionend", event => {
+
+                if (
+                    event.target !== content ||
+                    event.propertyName !== "max-height"
+                ) {
+                    return;
+                }
+
+                if (scorerRow.classList.contains("open")) {
+
+                    // Po rozwinięciu brak ograniczenia wysokości.
+                    content.style.maxHeight = "none";
+
+                } else {
+
+                    // Ukrycie wiersza dopiero po zakończeniu zwijania.
+                    scorerRow.style.display = "none";
+
+                }
+
+            });
+
+        });
+
+        // Obsługa kliknięcia meczu.
         tableBody.querySelectorAll(".match-row").forEach(row => {
 
             row.addEventListener("click", function () {
@@ -147,108 +230,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     `.scorers-row[data-index="${index}"]`
                 );
 
-                if (!scorerRow) return;
-
-                const content = scorerRow.querySelector(".scorers-content");
-
-                if (!content) return;
-
-                // Sprawdzenie aktualnego stanu przed przerwaniem poprzedniej animacji.
-                const isOpening = !scorerRow.classList.contains("open");
-
-                const currentHeight = content.getBoundingClientRect().height;
-
-                const currentOpacity = Number.parseFloat(
-                    window.getComputedStyle(content).opacity
-                ) || 0;
-
-                // Jeżeli trwa poprzednia animacja, zatrzymaj ją w aktualnej pozycji.
-                const previousAnimation = scorerAnimations.get(content);
-
-                if (previousAnimation) {
-                    previousAnimation.cancel();
+                if (scorerRow) {
+                    toggleScorers(this, scorerRow);
                 }
-
-                // Zachowanie aktualnego wyglądu jako punktu startowego nowej animacji.
-                content.style.height = `${currentHeight}px`;
-                content.style.opacity = currentOpacity;
-
-                if (isOpening) {
-
-                    // Rozwijanie
-                    scorerRow.style.display = "table-row";
-                    scorerRow.classList.add("open");
-
-                    scorerRow.setAttribute("aria-hidden", "false");
-                    this.setAttribute("aria-expanded", "true");
-
-                } else {
-
-                    // Zwijanie
-                    scorerRow.classList.remove("open");
-
-                    scorerRow.setAttribute("aria-hidden", "true");
-                    this.setAttribute("aria-expanded", "false");
-
-                }
-
-                // Wymuszenie przeliczenia układu przed odczytaniem wysokości docelowej.
-                void content.offsetHeight;
-
-                const targetHeight = isOpening
-                    ? content.scrollHeight
-                    : 0;
-
-                const duration = window.matchMedia(
-                    "(prefers-reduced-motion: reduce)"
-                ).matches ? 0 : 450;
-
-                // Uruchomienie animacji
-                const animation = content.animate(
-                    [
-                        {
-                            height: `${currentHeight}px`,
-                            opacity: currentOpacity
-                        },
-                        {
-                            height: `${targetHeight}px`,
-                            opacity: isOpening ? 1 : 0
-                        }
-                    ],
-                    {
-                        duration,
-                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                        fill: "none"
-                    }
-                );
-
-                scorerAnimations.set(content, animation);
-
-                // Zakończenie animacji
-                animation.onfinish = () => {
-
-                    // Nie pozwól starszej animacji zmienić stanu po kolejnym kliknięciu.
-                    if (scorerAnimations.get(content) !== animation) return;
-
-                    if (isOpening) {
-
-                        // Po rozwinięciu wysokość jest automatyczna, więc tekst się nie przytnie.
-                        content.style.height = "auto";
-                        content.style.opacity = "1";
-
-                    } else {
-
-                        // Po zwinięciu ukrycie całego wiersza.
-                        content.style.height = "0px";
-                        content.style.opacity = "0";
-
-                        scorerRow.style.display = "none";
-
-                    }
-
-                    scorerAnimations.delete(content);
-
-                };
 
             });
 
