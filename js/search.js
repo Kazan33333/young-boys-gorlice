@@ -1,3 +1,4 @@
+
 import { resultsData } from "./resultsData.js";
 import { tournamentResultsData } from "./tournamentsData.js";
 import { leagueFixturesData } from "./leagueFixturesData.js";
@@ -293,6 +294,15 @@ function showSearchModal(teamName, results) {
     modalTitle.textContent = teamName;
     tableBody.innerHTML = "";
 
+    // Przełączanie zakładek.
+    function setActiveTab(activeBtn) {
+        [tabTable, tabChart, tabStats].forEach(btn =>
+            btn.classList.remove("active-tab")
+        );
+
+        activeBtn.classList.add("active-tab");
+    }
+
     if (!results || results.length === 0) {
         tableBody.innerHTML = `
             <tr>
@@ -453,15 +463,6 @@ function showSearchModal(teamName, results) {
         changeLanguage(currentLang);
     }
 
-    // Przełączanie zakładek.
-    function setActiveTab(activeBtn) {
-        [tabTable, tabChart, tabStats].forEach(btn =>
-            btn.classList.remove("active-tab")
-        );
-
-        activeBtn.classList.add("active-tab");
-    }
-
     tabTable.onclick = () => {
         setActiveTab(tabTable);
 
@@ -515,9 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
     suggestionBox.className = "search-suggestions bg-dark text-light";
 
     suggestionBox.style.position = "absolute";
-    suggestionBox.style.display = "none";
     suggestionBox.style.zIndex = "999";
-    suggestionBox.style.maxHeight = "200px";
     suggestionBox.style.overflowY = "auto";
     suggestionBox.style.borderRadius = "0 0 4px 4px";
     suggestionBox.style.border = "1px solid #1C1F23";
@@ -525,6 +524,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     input.parentElement.style.position = "relative";
     input.parentElement.appendChild(suggestionBox);
+
+    // Płynne rozwijanie i zwijanie listy drużyn.
+    function showSuggestionList() {
+        suggestionBox.classList.add("is-visible");
+    }
+
+    function hideSuggestionList() {
+        suggestionBox.classList.remove("is-visible");
+    }
 
     const searchElement = document.querySelector('[data-i18n="search"]');
 
@@ -619,7 +627,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     showSearchModal(team);
 
                     input.value = "";
-                    suggestionBox.style.display = "none";
+                    hideSuggestionList();
                 };
 
                 item.addEventListener("click", selectTeam);
@@ -648,7 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 suggestionBox.appendChild(item);
             });
 
-            suggestionBox.style.display = "block";
+            showSuggestionList();
 
             currentFocus = -1;
 
@@ -712,7 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
         suggestionBox.innerHTML = "";
 
         if (!query) {
-            suggestionBox.style.display = "none";
+            hideSuggestionList();
             return;
         }
 
@@ -734,7 +742,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 showSearchModal(team);
 
                 input.value = "";
-                suggestionBox.style.display = "none";
+                hideSuggestionList();
             });
 
             item.addEventListener("mouseover", () => {
@@ -748,8 +756,11 @@ document.addEventListener("DOMContentLoaded", () => {
             suggestionBox.appendChild(item);
         });
 
-        suggestionBox.style.display =
-            filtered.length > 0 ? "block" : "none";
+        if (filtered.length > 0) {
+            showSuggestionList();
+        } else {
+            hideSuggestionList();
+        }
 
         currentFocus = -1;
 
@@ -764,7 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             input.value = "";
 
-            suggestionBox.style.display = "none";
+            hideSuggestionList();
 
             searchBox.classList.remove("expanded");
         }
@@ -835,21 +846,16 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("click", (e) => {
         if (!searchBox.contains(e.target)) {
             if (input.value.trim() !== "") {
-                suggestionBox.style.display = "none";
+                hideSuggestionList();
             } else {
                 searchBox.classList.remove("expanded");
 
-                suggestionBox.style.display = "none";
+                hideSuggestionList();
             }
         }
     });
 
     searchBox.addEventListener("click", () => {
-        if (input.value.trim() !== "") {
-            suggestionBox.style.display =
-                suggestionBox.children.length > 0 ? "block" : "none";
-        }
-
         searchBox.classList.add("expanded");
 
         input.focus();
@@ -860,7 +866,7 @@ document.addEventListener("DOMContentLoaded", () => {
     input.addEventListener("blur", () => {
         setTimeout(() => {
             if (input.value.trim() === "") {
-                suggestionBox.style.display = "none";
+                hideSuggestionList();
 
                 searchBox.classList.remove("expanded");
             }
@@ -874,13 +880,13 @@ document.addEventListener("DOMContentLoaded", () => {
             searchBox.classList.add("expanded");
 
             if (suggestionBox.children.length > 0) {
-                suggestionBox.style.display = "block";
+                showSuggestionList();
             }
 
         } else {
             searchBox.classList.remove("expanded");
 
-            suggestionBox.style.display = "none";
+            hideSuggestionList();
         }
     });
 
@@ -910,7 +916,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (e.key === "Escape") {
-            suggestionBox.style.display = "none";
+            hideSuggestionList();
 
             input.blur();
 
