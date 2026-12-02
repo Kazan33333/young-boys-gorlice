@@ -1,18 +1,18 @@
 export const tournamentResultsData = {
     "Turniej Małego Pola - Gorlice 2019": [
-        { date: "06.07.2021", team: "Solidarność Glinik Gorlice - Young Boys Gorlice", score: "6 - 0" },
-        { date: "06.07.2021", team: "Young Boys Gorlice - Wojnarowa", score: "0 - 1" },
-        { date: "06.07.2021", team: "Iskra Tarnów - Young Boys Gorlice", score: "1 - 1" },
-        { date: "06.07.2021", team: "Young Boys Gorlice - Stróże", score: "4 - 0" },
-        { date: "06.07.2021", team: "Haller Gorlice - Young Boys Gorlice", score: "1 - 1" }
+        { date: "06.07.2019", team: "Solidarność Glinik Gorlice - Young Boys Gorlice", score: "6 - 0" },
+        { date: "06.07.2019", team: "Young Boys Gorlice - Wojnarowa", score: "0 - 1" },
+        { date: "06.07.2019", team: "Iskra Tarnów - Young Boys Gorlice", score: "1 - 1" },
+        { date: "06.07.2019", team: "Young Boys Gorlice - Stróże", score: "4 - 0" },
+        { date: "06.07.2019", team: "Haller Gorlice - Young Boys Gorlice", score: "1 - 1" }
     ],
     "Turniej Małego Pola - Gorlice 2021": [
-        { date: "12.07.2021", team: "Young Boys Gorlice - Wysowa-Zdrój", score: "2 - 2" },
-        { date: "12.07.2021", team: "Iskra Tarnów - Young Boys Gorlice", score: "2 - 3" },
-        { date: "12.07.2021", team: "Young Boys Gorlice - Ogień Sękowa", score: "3 - 4" },
-        { date: "12.07.2021", team: "Gór-Bet - Young Boys Gorlice", score: "2 - 5" },
-        { date: "12.07.2021", team: "Young Boys Gorlice - Solidarność Glinik Gorlice", score: "2 - 5" },
-        { date: "12.07.2021", team: "LKS Łużna - Young Boys Gorlice", score: "2 - 5" }
+        { date: "10.07.2021", team: "Young Boys Gorlice - Wysowa-Zdrój", score: "2 - 2" },
+        { date: "10.07.2021", team: "Iskra Tarnów - Young Boys Gorlice", score: "2 - 3" },
+        { date: "10.07.2021", team: "Young Boys Gorlice - Ogień Sękowa", score: "3 - 4" },
+        { date: "10.07.2021", team: "Gór-Bet - Young Boys Gorlice", score: "2 - 5" },
+        { date: "10.07.2021", team: "Young Boys Gorlice - Solidarność Glinik Gorlice", score: "2 - 5" },
+        { date: "10..07.2021", team: "LKS Łużna - Young Boys Gorlice", score: "2 - 5" }
     ],
     "Turniej Futsal - Gorlice 2025": [
         { date: "12.01.2025", team: "Young Boys Gorlice - Rawian Glass", score: "0 - 0" },
