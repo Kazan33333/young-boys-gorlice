@@ -96,7 +96,7 @@ const translations = {
         "achievements": "Osiągnięcia",
         "topScorers": "Najlepsi strzelcy (brakujące dane)",
         "tableBeforeDivision": "Tabela przed podziałem",
-        "seasonStandings": "Tabela końcowa",
+        "seasonStandings": "Standings",
         "1stDivision": "I liga",
         "2ndDivision": "II liga",
         "futsalLeagueFixtures": "Terminarz ligi futsal",
