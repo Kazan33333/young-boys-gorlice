@@ -446,7 +446,7 @@ function showSearchModal(teamName, results) {
 
                 ${
                     topScorers.length === 0
-                        ? `<li class="list-group-item bg-dark text-secondary">Brak danych</li>`
+                        ? `<li class="list-group-item bg-dark text-secondary" data-i18n="table.noData"></li>`
                         : topScorers.map(
                             ([name, goals], i) => `
                                 <li class="list-group-item d-flex justify-content-between">
