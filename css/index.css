@@ -488,7 +488,7 @@ th:nth-child(3) { width: 15%; }
 .scorers-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.6s ease-in-out;
+    transition: max-height 0.7s ease-in-out;
 }
 
 .scorers-content-inner {
