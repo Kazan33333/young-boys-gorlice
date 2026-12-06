@@ -137,10 +137,10 @@ export const leagueFixturesData = {
         { date: "28.11.2026 17:00", team: "FC Kozy - Young Boys Gorlice", score: "1 - 5", scorers: "M. Dziedzic - K. Brzozowski 2, K. Kazanowski, J. Paszyński, M. Nowak" },
 
         { date: "06.12.2026 13:30", team: "MK Ubezpieczenia Gorlice - FC Kozy", score: "", scorers: "" },
-        { date: "06.12.2026 14:00", team: "LKS Wójtowa - Young Boys Gorlice", score: "", scorers: "" },
+        { date: "06.12.2026 14:00", team: "LKS Wójtowa - Young Boys Gorlice", score: "0 - 2", scorers: "n/a - Krzysztof Kazanowski, Michał Nowak" },
         { date: "06.12.2026 14:30", team: "Silvestria - MK Ubezpieczenia Gorlice", score: "", scorers: "" },
         { date: "06.12.2026 15:00", team: "FC Kozy - Aserek Team", score: "", scorers: "" },
-        { date: "06.12.2026 15:30", team: "Young Boys Gorlice - FC Górki", score: "", scorers: "" },
+        { date: "06.12.2026 15:30", team: "Young Boys Gorlice - FC Górki", score: "3 - 2", scorers: "Dawid Głowacki, Piotr Kukuła, Kacper Szpyrka" },
         { date: "06.12.2026 16:00", team: "FC Kozy - LKS Wójtowa", score: "", scorers: "" },
 
         { date: "20.12.2026 14:00", team: "Young Boys Gorlice - Aserek Team", score: "", scorers: "" },
