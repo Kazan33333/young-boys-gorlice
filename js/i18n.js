@@ -56,7 +56,17 @@ const translations = {
         "historyDesc": "Young Boys Gorlice is a football club founded in the second half of the 2010s.",
         "tournamentsDesc": "Here you can find info about tournaments the club participated in.",
         "statsDesc": "Here you can find miscellaneous team statistics over the years.",
-        "top3Scorers": "Top 3 YBG scorers"
+        "top3Scorers": "Top 3 YBG scorers",
+        "music.title": "Christmas music",
+        "music.nowPlaying": "Now playing",
+        "music.play": "Play",
+        "music.pause": "Pause",
+        "music.previous": "Previous track",
+        "music.next": "Next track",
+        "music.loading": "Loading music...",
+        "music.error": "Unable to load music.",
+        "music.noTracks": "No tracks found.",
+        "music.volume": "Volume"
     },
     pl: {
         "navbar.fixtures": "Terminarz",
@@ -114,7 +124,17 @@ const translations = {
         "historyDesc": "Young Boys Gorlice to klub piłkarski założony w drugiej połowie lat 10. XXI wieku.",
         "tournamentsDesc": "Tutaj znajdziesz informacje o turniejach, w których klub brał udział.",
         "statsDesc": "Tutaj znajdziesz rozmaite statystyki drużyny na przestrzeni lat.",
-        "top3Scorers": "Top 3 strzelców YBG"
+        "top3Scorers": "Top 3 strzelców YBG",
+        "music.title": "Muzyka świąteczna",
+        "music.nowPlaying": "Teraz odtwarzane",
+        "music.play": "Odtwórz",
+        "music.pause": "Pauza",
+        "music.previous": "Poprzedni utwór",
+        "music.next": "Następny utwór",
+        "music.loading": "Ładowanie muzyki...",
+        "music.error": "Nie udało się załadować muzyki.",
+        "music.noTracks": "Nie znaleziono utworów.",
+        "music.volume": "Głośność"
     }
 };
 

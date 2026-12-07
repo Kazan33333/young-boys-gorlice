@@ -1,4 +1,46 @@
     <footer class="bg-dark bg-gradient text-light text-center py-3 mt-5" style="{{footerStyle}}">
+        <div class="christmas-player-desktop">
+            <button type="button" class="christmas-player-toggle" aria-label="Christmas music">
+                <i class="bi bi-music-note-beamed"></i>
+                <span data-i18n="music.title">Muzyka świąteczna</span>
+                <span class="christmas-playing-indicator">
+                    <span></span><span></span><span></span>
+                </span>
+            </button>
+
+            <div class="christmas-player-panel">
+                <div class="christmas-player-panel-heading">
+                    <i class="bi bi-music-note-beamed"></i>
+                    <strong data-i18n="music.nowPlaying">Teraz odtwarzane</strong>
+                </div>
+
+                <div class="christmas-track-title" id="music-track-desktop"
+                    data-i18n="music.loading">Ładowanie muzyki...</div>
+
+                <div class="christmas-player-controls">
+                    <button type="button" data-player-action="previous" aria-label="Previous track">
+                        <i class="bi bi-skip-start-fill"></i>
+                    </button>
+                    <button type="button" data-player-action="toggle" class="christmas-play-button" aria-label="Play">
+                        <i class="bi bi-play-fill"></i>
+                    </button>
+                    <button type="button" data-player-action="next" aria-label="Next track">
+                        <i class="bi bi-skip-end-fill"></i>
+                    </button>
+                </div>
+
+                <div class="christmas-volume">
+                    <i class="bi bi-volume-down"></i>
+                    <input type="range" min="0" max="1" step="0.01" value="0.5"
+                        data-player-volume aria-label="Volume">
+                    <i class="bi bi-volume-up"></i>
+                </div>
+
+                <small class="christmas-credit" data-i18n="music.credit">
+                    Music by SoundFreely — soundfreely.com
+                </small>
+            </div>
+        </div>
         <div class="container d-flex justify-content-center align-items-center">
             <button class="button counter-button me-auto" style="scale: 0.75; position: relative; left: -8px;">
                 <svg fill="white" height="1.5em" class="svgIcon" viewBox="0 0 576 512"
