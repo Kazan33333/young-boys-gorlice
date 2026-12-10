@@ -1,5 +1,112 @@
-const MUSIC_API =
-    "https://soundfreely.com/api/v1/tracks?limit=50&sort=newest";
+const MUSIC_TRACKS = [
+    {
+        title: "Oh, Christmas Tree",
+        src: "music/oh-christmas-tree.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100366"
+    },
+    {
+        title: "Up on a Housetop",
+        src: "music/up-on-a-housetop.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100365"
+    },
+    {
+        title: "Jingle Bells",
+        src: "music/jingle-bells.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187"
+    },
+    {
+        title: "Dance of the Sugar Plum Fairies",
+        src: "music/dance-of-the-sugar-plum-fairies.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100270"
+    },
+    {
+        title: "Oh, Little Town of Bethlehem",
+        src: "music/oh-little-town-of-bethlehem.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100307"
+    },
+    {
+        title: "Divertimento K131",
+        src: "music/divertimento-k131.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100533"
+    },
+    {
+        title: "Silent Night",
+        src: "music/silent-night.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100075"
+    },
+    {
+        title: "We Wish You a Merry Christmas",
+        src: "music/we-wish-you-a-merry-christmas.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369"
+    },
+    {
+        title: "What Child Is This",
+        src: "music/what-child-is-this.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100012"
+    },
+    {
+        title: "Jingle Bells (Calm)",
+        src: "music/jingle-bells-calm.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100188"
+    },
+    {
+        title: "Angels We Have Heard on High",
+        src: "music/angels-we-have-heard-on-high.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100329"
+    },
+    {
+        title: "Jesu, Joy of Man's Desiring",
+        src: "music/jesu-joy-of-mans-desiring.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100189"
+    },
+    {
+        title: "Oh Holy Night",
+        src: "music/oh-holy-night.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100127"
+    },
+    {
+        title: "Deck the Halls A",
+        src: "music/deck-the-halls-a.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100263"
+    },
+    {
+        title: "Deck the Halls B",
+        src: "music/deck-the-halls-b.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100368"
+    },
+    {
+        title: "It Came Upon a Midnight Clear",
+        src: "music/it-came-upon-a-midnight-clear.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100191"
+    },
+    {
+        title: "Wish Background",
+        src: "music/wish-background.mp3",
+        artist: "Kevin MacLeod",
+        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100391"
+    }
+];
+
+
+const MUSIC_ARTIST_URL = "https://incompetech.com/";
+const MUSIC_LICENSE_NAME = "CC BY 4.0";
+const MUSIC_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 // ========================================
 // USTAWIENIA I ZMIENNE
@@ -8,10 +115,14 @@ const MUSIC_API =
 const audio = new Audio();
 
 audio.preload = "none";
-audio.volume = 0.5;
 
 let musicTracks = [];
-let currentTrackIndex = 0;
+let currentTrackIndex = -1;
+
+// Historia odtwarzania – umożliwia cofanie utworów.
+let playbackHistory = [];
+let historyPosition = -1;
+
 let isPlaying = false;
 let isLoading = true;
 let loadError = false;
@@ -52,6 +163,10 @@ const MUSIC_MESSAGES = {
     volume: {
         en: "Volume",
         pl: "Głośność"
+    },
+    licensedUnder: {
+        en: "Licensed under",
+        pl: "Licencja"
     }
 };
 
@@ -63,8 +178,8 @@ function musicMessage(key) {
     const lang = getCurrentLanguage();
 
     return MUSIC_MESSAGES[key]?.[lang] ||
-           MUSIC_MESSAGES[key]?.en ||
-           "";
+        MUSIC_MESSAGES[key]?.en ||
+        "";
 }
 
 // ========================================
@@ -75,8 +190,60 @@ function getDesktopPlayer() {
     return document.querySelector(".christmas-player-desktop");
 }
 
+function createExternalLink(text, url) {
+    const link = document.createElement("a");
+
+    link.textContent = text;
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    return link;
+}
+
+// ========================================
+// INFORMACJA O LICENCJI CC BY 4.0
+// ========================================
+
+function renderTrackCredit(element, track) {
+    element.replaceChildren();
+
+    if (!track) {
+        return;
+    }
+
+    const titleLink = createExternalLink(
+        `„${track.title}”`,
+        track.sourceUrl || "https://incompetech.com/music/royalty-free/"
+    );
+
+    const artistLink = createExternalLink(
+        track.artist || "Kevin MacLeod",
+        track.artistUrl || MUSIC_ARTIST_URL
+    );
+
+    const licenseLink = createExternalLink(
+        MUSIC_LICENSE_NAME,
+        MUSIC_LICENSE_URL
+    );
+
+    element.append(
+        titleLink,
+        document.createTextNode(" by "),
+        artistLink,
+        document.createTextNode(
+            ` — ${musicMessage("licensedUnder")} `
+        ),
+        licenseLink
+    );
+}
+
+// ========================================
+// AKTUALIZACJA INTERFEJSU
+// ========================================
+
 function updateMusicInterface() {
-    const track = musicTracks[currentTrackIndex];
+    const track = musicTracks[currentTrackIndex] || null;
 
     let displayedTitle;
 
@@ -90,21 +257,21 @@ function updateMusicInterface() {
         displayedTitle = musicMessage("noTracks");
     }
 
-    // Tytuł utworu – komputer i telefon
+    // Tytuł utworu – komputer i telefon.
     document.querySelectorAll(
         "#music-track-desktop, #music-track-mobile"
     ).forEach(element => {
         element.textContent = displayedTitle;
     });
 
-    // Informacja o autorstwie – komputer i telefon
+    // Atrybucja CC BY 4.0 – komputer i telefon.
     document.querySelectorAll(
         "#music-credit-desktop, #music-credit-mobile"
     ).forEach(element => {
-        element.textContent = track?.credit || "";
+        renderTrackCredit(element, track);
     });
 
-    // Ikony Play / Pause
+    // Ikony Play / Pause.
     document.querySelectorAll(
         '[data-player-action="toggle"] i'
     ).forEach(icon => {
@@ -113,7 +280,7 @@ function updateMusicInterface() {
             : "bi bi-play-fill";
     });
 
-    // Etykiety dostępności przycisków
+    // Etykiety dostępności przycisków.
     document.querySelectorAll(
         '[data-player-action="toggle"]'
     ).forEach(button => {
@@ -121,20 +288,25 @@ function updateMusicInterface() {
             "aria-label",
             isPlaying ? musicMessage("pause") : musicMessage("play")
         );
+
+        button.disabled = musicTracks.length === 0;
     });
 
     document.querySelectorAll(
         '[data-player-action="previous"]'
     ).forEach(button => {
         button.setAttribute("aria-label", musicMessage("previous"));
+        button.disabled = musicTracks.length < 2 || historyPosition <= 0;
     });
 
     document.querySelectorAll(
         '[data-player-action="next"]'
     ).forEach(button => {
         button.setAttribute("aria-label", musicMessage("next"));
+        button.disabled = musicTracks.length < 2;
     });
 
+    // Synchronizacja suwaków głośności.
     document.querySelectorAll(
         "[data-player-volume]"
     ).forEach(slider => {
@@ -142,59 +314,36 @@ function updateMusicInterface() {
         slider.value = audio.volume;
     });
 
-    // Animacja wskaźnika odtwarzania
+    // Animacja wskaźnika odtwarzania.
     getDesktopPlayer()?.classList.toggle("is-playing", isPlaying);
 }
 
-// Udostępnienie funkcji dla głównego mechanizmu tłumaczeń
+// Udostępnienie funkcji dla głównego mechanizmu tłumaczeń.
 window.updateChristmasPlayerLanguage = updateMusicInterface;
 
 // ========================================
-// OBSŁUGA ODPOWIEDZI API
+// LOSOWANIE UTWORÓW
 // ========================================
 
-function extractTracks(response) {
-    let tracks = [];
-
-    if (Array.isArray(response.data)) {
-        tracks = response.data;
-    } else if (Array.isArray(response.tracks)) {
-        tracks = response.tracks;
-    } else if (Array.isArray(response.results)) {
-        tracks = response.results;
-    } else if (Array.isArray(response.data?.tracks)) {
-        tracks = response.data.tracks;
+function getRandomTrackIndex(excludeIndex = -1) {
+    if (musicTracks.length === 0) {
+        return -1;
     }
 
-    return tracks
-        .map(item => {
-            const track = item.track || item;
-
-            return {
-                title: track.title,
-                streamUrl: track.streamUrl,
-                credit: track.credit
-            };
-        })
-        .filter(track =>
-            typeof track.title === "string" &&
-            typeof track.streamUrl === "string" &&
-            track.streamUrl.startsWith("https://")
-        );
-}
-
-// ========================================
-// LOSOWANIE KOLEJNOŚCI UTWORÓW
-// ========================================
-
-function shuffleTracks(tracks) {
-    for (let i = tracks.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+    if (musicTracks.length === 1) {
+        return 0;
     }
 
-    return tracks;
+    // Tworzymy listę indeksów bez aktualnego utworu.
+    const availableIndexes = musicTracks
+        .map((track, index) => index)
+        .filter(index => index !== excludeIndex);
+
+    const randomPosition = Math.floor(
+        Math.random() * availableIndexes.length
+    );
+
+    return availableIndexes[randomPosition];
 }
 
 // ========================================
@@ -202,19 +351,21 @@ function shuffleTracks(tracks) {
 // ========================================
 
 function loadTrack(index, autoplay = false) {
-    if (!musicTracks.length) {
+    if (
+        !musicTracks.length ||
+        index < 0 ||
+        index >= musicTracks.length
+    ) {
         return;
     }
 
-    // Zapętlenie playlisty
-    currentTrackIndex =
-        (index + musicTracks.length) % musicTracks.length;
+    currentTrackIndex = index;
 
     const track = musicTracks[currentTrackIndex];
 
     audio.pause();
 
-    audio.src = track.streamUrl;
+    audio.src = track.src;
     audio.load();
 
     isPlaying = false;
@@ -232,7 +383,7 @@ function loadTrack(index, autoplay = false) {
 // ========================================
 
 async function startPlayback() {
-    if (!musicTracks.length) {
+    if (!musicTracks.length || currentTrackIndex < 0) {
         return;
     }
 
@@ -247,7 +398,10 @@ async function startPlayback() {
         updateMusicInterface();
 
     } catch (error) {
-        console.error("Christmas Player - playback error:", error);
+        console.error(
+            "Christmas Player - playback error:",
+            error
+        );
 
         isPlaying = false;
         updateMusicInterface();
@@ -270,70 +424,107 @@ function toggleMusic() {
 }
 
 // ========================================
-// POPRZEDNI / NASTĘPNY UTWÓR
+// POPRZEDNI / LOSOWY NASTĘPNY UTWÓR
 // ========================================
 
 function nextTrack() {
-    if (!musicTracks.length) {
+    if (musicTracks.length < 2) {
         return;
     }
 
-    loadTrack(currentTrackIndex + 1, true);
+    // Po cofnięciu w historii usuwamy jej dalszą część.
+    playbackHistory = playbackHistory.slice(
+        0,
+        historyPosition + 1
+    );
+
+    // Losujemy utwór inny niż aktualny.
+    const nextIndex = getRandomTrackIndex(currentTrackIndex);
+
+    if (nextIndex === -1) {
+        return;
+    }
+
+    // Zapisujemy nowy utwór w historii.
+    playbackHistory.push(nextIndex);
+    historyPosition = playbackHistory.length - 1;
+
+    loadTrack(nextIndex, true);
 }
 
 function previousTrack() {
-    if (!musicTracks.length) {
+    if (historyPosition <= 0) {
         return;
     }
 
-    loadTrack(currentTrackIndex - 1, true);
+    historyPosition--;
+
+    const previousIndex = playbackHistory[historyPosition];
+
+    loadTrack(previousIndex, true);
 }
 
 // ========================================
-// POBIERANIE LISTY UTWORÓW
+// WCZYTYWANIE LISTY LOKALNYCH UTWORÓW
 // ========================================
 
-async function loadMusicTracks() {
+function loadMusicTracks() {
     isLoading = true;
     loadError = false;
 
     updateMusicInterface();
 
     try {
-        const response = await fetch(MUSIC_API);
+        // Kopiujemy i sprawdzamy konfigurację z tablicy MUSIC_TRACKS.
+        musicTracks = MUSIC_TRACKS
+            .filter(track => {
+                return (
+                    track &&
+                    typeof track.title === "string" &&
+                    track.title.trim() !== "" &&
+                    typeof track.src === "string" &&
+                    track.src.trim() !== ""
+                );
+            })
+            .map(track => ({
+                title: track.title.trim(),
+                src: track.src,
+                artist: track.artist || "Kevin MacLeod",
+                artistUrl: track.artistUrl || MUSIC_ARTIST_URL,
+                sourceUrl: track.sourceUrl ||
+                    "https://incompetech.com/music/royalty-free/"
+            }));
 
-        if (!response.ok) {
-            throw new Error(
-                `SoundFreely API error: ${response.status}`
-            );
+        if (musicTracks.length === 0) {
+            throw new Error("No tracks configured in MUSIC_TRACKS.");
         }
 
-        const result = await response.json();
+        // Pierwszy utwór również wybieramy losowo.
+        const firstIndex = getRandomTrackIndex();
 
-        musicTracks = extractTracks(result);
-
-        if (!musicTracks.length) {
-            throw new Error("No music tracks found.");
-        }
-
-        // Losowa kolejność utworów
-        shuffleTracks(musicTracks);
-
-        currentTrackIndex = 0;
+        playbackHistory = [firstIndex];
+        historyPosition = 0;
 
         isLoading = false;
 
-        // Wczytanie pierwszego utworu bez automatycznego odtwarzania
-        loadTrack(0);
+        // Wczytujemy pierwszy utwór, ale go nie odtwarzamy.
+        loadTrack(firstIndex);
 
         console.log(
-            `Christmas Player: loaded ${musicTracks.length} tracks.`
+            `Christmas Player: loaded ${musicTracks.length} local tracks.`
         );
 
     } catch (error) {
-        console.error("Christmas Player - loading error:", error);
+        console.error(
+            "Christmas Player - loading error:",
+            error
+        );
 
         musicTracks = [];
+        playbackHistory = [];
+        historyPosition = -1;
+        currentTrackIndex = -1;
+
         isLoading = false;
         loadError = true;
         isPlaying = false;
@@ -346,11 +537,10 @@ async function loadMusicTracks() {
 // OBSŁUGA PRZYCISKÓW
 // ========================================
 
-// Delegowanie zdarzeń pozwala obsłużyć również
-// elementy dodane do DOM po załadowaniu skryptu.
-
 document.addEventListener("click", event => {
-    const actionButton = event.target.closest("[data-player-action]");
+    const actionButton = event.target.closest(
+        "[data-player-action]"
+    );
 
     if (actionButton) {
         const action = actionButton.dataset.playerAction;
@@ -372,15 +562,13 @@ document.addEventListener("click", event => {
         return;
     }
 
-    // Rozwijanie / zwijanie panelu desktopowego
+    // Rozwijanie / zwijanie panelu desktopowego.
     const desktopToggle = event.target.closest(
         ".christmas-player-toggle"
     );
 
     if (desktopToggle) {
-        const player = getDesktopPlayer();
-
-        player?.classList.toggle("is-open");
+        getDesktopPlayer()?.classList.toggle("is-open");
     }
 });
 
@@ -407,7 +595,9 @@ function getSavedVolume() {
 audio.volume = getSavedVolume();
 
 document.addEventListener("input", event => {
-    const slider = event.target.closest("[data-player-volume]");
+    const slider = event.target.closest(
+        "[data-player-volume]"
+    );
 
     if (!slider) {
         return;
@@ -417,15 +607,18 @@ document.addEventListener("input", event => {
 
     audio.volume = Math.max(0, Math.min(1, volume));
 
-    // Synchronizacja obu suwaków
+    // Synchronizacja suwaków na komputerze i telefonie.
     document.querySelectorAll(
         "[data-player-volume]"
     ).forEach(otherSlider => {
         otherSlider.value = audio.volume;
     });
 
-    // Zapamiętanie głośności
-    localStorage.setItem("christmasVolume", audio.volume);
+    // Zapamiętanie głośności.
+    localStorage.setItem(
+        "christmasVolume",
+        audio.volume
+    );
 });
 
 // ========================================
@@ -442,18 +635,19 @@ audio.addEventListener("pause", () => {
     updateMusicInterface();
 });
 
-// Automatyczne odtwarzanie kolejnego utworu
-audio.addEventListener("ended", () => {
-    nextTrack();
-});
+// Po zakończeniu utworu losujemy następny.
+audio.addEventListener("ended", nextTrack);
 
-// Błąd pobierania lub odtwarzania pliku
+// Błąd pobierania lub odtwarzania pliku.
 audio.addEventListener("error", () => {
     if (!audio.src) {
         return;
     }
 
-    console.error("Christmas Player - audio file error.");
+    console.error(
+        "Christmas Player - audio file error. Check the file path and filename:",
+        musicTracks[currentTrackIndex]?.src
+    );
 
     isPlaying = false;
     updateMusicInterface();
@@ -463,10 +657,7 @@ audio.addEventListener("error", () => {
 // REAKCJA NA ZMIANĘ JĘZYKA
 // ========================================
 
-// Twój changeLanguage() zmienia klasę language-active.
-// Obserwujemy te zmiany, aby zaktualizować etykiety
-// przycisków odtwarzacza.
-
+// Obserwujemy klasy language-active ustawiane przez changeLanguage().
 if (typeof MutationObserver !== "undefined") {
     const languageObserver = new MutationObserver(() => {
         updateMusicInterface();
@@ -481,10 +672,6 @@ if (typeof MutationObserver !== "undefined") {
         });
     });
 }
-
-// ========================================
-// INICJALIZACJA
-// ========================================
 
 updateMusicInterface();
 loadMusicTracks();
