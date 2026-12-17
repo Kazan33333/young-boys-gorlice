@@ -15,6 +15,7 @@
     <script src="js/snowfall.js" defer></script>
     <script src="js/christmasPlayer.js"></script>
     <script type="module" src="js/search.js"></script>
+    <script type="module" src="js/pageNavigation.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#111111">
 {{>analytics}}
@@ -25,7 +26,7 @@
 
     <div class="snowfall"></div>
 
-    <main class="container flex-grow-1">
+    <main id="swup" class="container flex-grow-1">
         <img src="images/ybg-logo.svg" id="logo-brand" alt="YBG logo">
         <h1 data-i18n="homePage"></h1>
         <p data-i18n="homePageDesc"></p><br><br>
@@ -82,6 +83,8 @@
     </main>
 
 {{>footer}}
+
+<div id="page-modals"></div>
 
 {{>search-modal}}
 </body>

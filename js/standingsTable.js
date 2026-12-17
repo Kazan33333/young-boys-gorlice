@@ -1,19 +1,62 @@
-/** Render the shared standings columns with the same ordering and team highlight. */
-export function renderStandingsRows(tableBody, teams, { emptyMissing = false } = {}) {
+
+/**
+ * Renders shared standings columns with consistent ordering
+ * and Young Boys Gorlice highlighting.
+ */
+
+export function renderStandingsRows(
+    tableBody,
+    teams,
+    { emptyMissing = false } = {}
+) {
+    if (!tableBody) {
+        console.error("Standings: tableBody element not found.");
+        return;
+    }
+
+    if (!Array.isArray(teams)) {
+        console.error("Standings: expected an array of teams, received:", teams);
+        tableBody.innerHTML = "";
+        return;
+    }
+
     tableBody.innerHTML = "";
 
     teams.forEach(team => {
-        const rowStyle = team.team === "Young Boys Gorlice" ? 'style="color: gold;"' : "";
-        const field = key => emptyMissing ? (team[key] || "") : team[key];
+        if (!team) return;
 
-        tableBody.insertAdjacentHTML("beforeend", `
-            <tr ${rowStyle}>
-                <td>${team.position}</td>
-                <td>${team.team}</td>
-                <td>${field("matches")}</td>
-                <td>${field("points")}</td>
-                <td>${field("balance")}</td>
-            </tr>
-        `);
+        const row = document.createElement("tr");
+
+        if (team.team === "Young Boys Gorlice") {
+            row.style.color = "gold";
+        }
+
+        const getField = key => {
+            const value = team[key];
+
+            return emptyMissing
+                ? (value ?? "")
+                : (value ?? "");
+        };
+
+        const values = [
+            team.position ?? "",
+            team.team ?? "",
+            getField("matches"),
+            getField("points"),
+            getField("balance")
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = String(value);
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
     });
+
+    console.log(
+        `Standings: rendered ${teams.length} teams.`
+    );
 }

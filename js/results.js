@@ -1,3 +1,4 @@
+
 import { renderStandingsRows } from "./standingsTable.js";
 import { clubScoreColor, highlightClub } from "./matchUtils.js";
 import { resultsData } from "./resultsData.js";
@@ -6,7 +7,11 @@ import { seasonMedals } from "./seasonMedals.js";
 import { leagueFixturesData } from "./leagueFixturesData.js";
 import { formatMatchScorers } from "./scorerUtils.js";
 
-document.addEventListener("DOMContentLoaded", function () {
+// ==================================================
+// INICJALIZACJA STRONY WYNIKÓW
+// ==================================================
+
+export function initResultsPage() {
 
     const tableBody = document.getElementById("resultsTableBody");
     const seasonButton = document.getElementById("seasonDropdown");
@@ -16,14 +21,29 @@ document.addEventListener("DOMContentLoaded", function () {
     const pdfLink = document.getElementById("pdfLink");
     const resultsModalEl = document.getElementById("resultsModal");
 
+    // Zabezpieczenie przed wielokrotną inicjalizacją
+    if (!tableBody || tableBody.dataset.initialized === "true") {
+        return;
+    }
+
+    tableBody.dataset.initialized = "true";
+
     const CLUB_NAMES = ["Young Boys Gorlice", "Young Boys"];
 
     let currentSeason = "2026/27";
     let currentTableIndex = 0;
 
+    // ==================================================
+    // TŁUMACZENIA
+    // ==================================================
+
     function t(key) {
-        return translations[currentLang]?.[key] || key;
+        return window.translations?.[window.currentLang]?.[key] || key;
     }
+
+    // ==================================================
+    // FUNKCJE POMOCNICZE
+    // ==================================================
 
     function getTeams(match) {
         return match.team.split(/\s+-\s+/).map(team => team.trim());
@@ -138,6 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
             `;
 
             return;
+
         }
 
         tableBody.innerHTML = matches.map((match, index) => {
@@ -177,11 +198,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     aria-hidden="true">
 
                     <td colspan="3">
+
                         <div class="scorers-content">
                             <div class="scorers-content-inner">
                                 ⚽ <span class="scorers-text">${scorersDisplay}</span>
                             </div>
                         </div>
+
                     </td>
 
                 </tr>
@@ -193,6 +216,8 @@ document.addEventListener("DOMContentLoaded", function () {
         tableBody.querySelectorAll(".scorers-row").forEach(scorerRow => {
 
             const content = scorerRow.querySelector(".scorers-content");
+
+            if (!content) return;
 
             content.addEventListener("transitionend", event => {
 
@@ -724,7 +749,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    document.querySelectorAll(".dropdown-item").forEach(item => {
+    // ==================================================
+    // OBSŁUGA WYBORU SEZONU
+    // ==================================================
+
+    document.querySelectorAll(
+        '#seasonDropdown + .dropdown-menu .dropdown-item'
+    ).forEach(item => {
 
         item.addEventListener("click", function () {
 
@@ -739,6 +770,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     });
+
+    // ==================================================
+    // OBSŁUGA MODALA
+    // ==================================================
 
     if (resultsModalEl) {
 
@@ -756,7 +791,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             loadStandings(currentSeason);
 
-            const modal = new bootstrap.Modal(resultsModalEl);
+            const modalElement = document.getElementById("resultsModal");
+
+            let modal = bootstrap.Modal.getInstance(modalElement);
+
+            if (!modal) {
+                modal = new bootstrap.Modal(modalElement);
+            }
 
             modal.show();
 
@@ -764,6 +805,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    // ==================================================
+    // DOMYŚLNY SEZON
+    // ==================================================
+
     changeSeason("2026/27");
 
-});
+}

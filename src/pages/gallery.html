@@ -12,10 +12,10 @@
 {{>libraries}}
     <script defer src="js/i18n.js"></script>
     <script defer src="js/activePage.js"></script>
-    <script type="module" src="js/gallery.js"></script>
     <script src="js/snowfall.js" defer></script>
     <script src="js/christmasPlayer.js"></script>
     <script type="module" src="js/search.js"></script>
+    <script type="module" src="js/pageNavigation.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#111111">
 {{>analytics}}
@@ -26,7 +26,7 @@
 
     <div class="snowfall"></div>
 
-    <main class="container flex-grow-1">
+    <main id="swup" class="container flex-grow-1">
         <img src="images/photos/YBG_2019-20.jpg" alt="2019/20">
         <img src="images/photos/YBG_2020-21_1.jpg" alt="2020/21">
         <img src="images/photos/YBG_2020-21_2.jpg" alt="2020/21">
@@ -35,6 +35,8 @@
     </main>
 
 {{>footer}}
+
+<div id="page-modals"></div>
 
 {{>search-modal}}
 </body>

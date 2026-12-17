@@ -11,10 +11,10 @@
 {{>libraries}}
     <script defer src="js/i18n.js"></script>
     <script defer src="js/activePage.js"></script>
-    <script type="module" src="js/results.js"></script>
     <script src="js/snowfall.js" defer></script>
     <script src="js/christmasPlayer.js"></script>
     <script type="module" src="js/search.js"></script>
+    <script type="module" src="js/pageNavigation.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#111111">
 {{>analytics}}
@@ -25,7 +25,7 @@
 
     <div class="snowfall"></div>
 
-    <main class="container flex-grow-1">
+    <main id="swup" class="container flex-grow-1">
         <img src="images/pedestal-podium.svg" id="medalIcon" alt="Medal" 
             style="width: 110px; cursor: pointer; float: right;">
         <a id="pdfLink" href="#" target="_blank" style="float: right; margin-right: 1%;">
@@ -66,7 +66,9 @@
 
 {{>footer}}
 
-{{>results-modal}}
+<div id="page-modals">
+    {{>results-modal}}
+</div>
 
 {{>search-modal}}
 </body>

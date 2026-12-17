@@ -16,10 +16,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script defer src="js/i18n.js"></script>
     <script defer src="js/activePage.js"></script>
-    <script type="module" src="js/leagueFixtures.js"></script>
     <script src="js/snowfall.js" defer></script>
     <script src="js/christmasPlayer.js"></script>
     <script type="module" src="js/search.js"></script>
+    <script type="module" src="js/pageNavigation.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#111111">
 <script
@@ -122,7 +122,7 @@
 
     <div class="snowfall"></div>
 
-    <main class="container flex-grow-1">
+    <main id="swup" class="container flex-grow-1">
         <img src="images/pedestal-podium.svg" id="medalIcon" alt="Medal" 
             style="width: 110px; cursor: pointer; float: right;">
         <a id="pdfLink" href="#" target="_blank" style="float: right; margin-right: 1%;">
@@ -222,7 +222,8 @@
         </div>
     </footer>
 
-    <div class="modal fade" id="resultsModal" tabindex="-1" aria-labelledby="resultsModalLabel" aria-hidden="true">
+<div id="page-modals">
+        <div class="modal fade" id="resultsModal" tabindex="-1" aria-labelledby="resultsModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content bg-dark text-light">
                 <div class="modal-header">
@@ -246,6 +247,7 @@
             </div>
         </div>
     </div>
+</div>
 
     <div class="modal fade" id="searchResultsModal" tabindex="-1" aria-labelledby="searchResultsLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">

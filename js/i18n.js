@@ -68,6 +68,7 @@ const translations = {
         "music.noTracks": "No tracks found.",
         "music.volume": "Volume"
     },
+
     pl: {
         "navbar.fixtures": "Terminarz",
         "navbar.history": "Historia",
@@ -138,36 +139,87 @@ const translations = {
     }
 };
 
-let storedLang = localStorage.getItem("lang");
-let browserLang = navigator.language.slice(0, 2);
-let currentLang = storedLang || (browserLang === "pl" ? "pl" : "en");
+// ========================================
+// WYBÓR JĘZYKA
+// ========================================
 
-const languagePickEnElement = document.querySelector(".language-pick-en");
-const languagePickPlElement = document.querySelector(".language-pick-pl");
+let storedLang = localStorage.getItem("lang");
+let browserLang = (navigator.language || "en").slice(0, 2);
+
+let currentLang = translations[storedLang]
+    ? storedLang
+    : (browserLang === "pl" ? "pl" : "en");
+
+// Udostępniamy tłumaczenia modułom ES, np. results.js.
+window.translations = translations;
+window.currentLang = currentLang;
+
+// ========================================
+// ZMIANA JĘZYKA
+// ========================================
 
 function changeLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem("lang", lang);
+    if (!translations[lang]) {
+        lang = "en";
+    }
 
-    document.querySelectorAll("[data-i18n]").forEach((element) => {
+    currentLang = lang;
+    window.currentLang = lang;
+
+    localStorage.setItem("lang", lang);
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll("[data-i18n]").forEach(element => {
         const key = element.getAttribute("data-i18n");
-        if (translations[lang][key]) {
+
+        if (Object.prototype.hasOwnProperty.call(translations[lang], key)) {
             element.textContent = translations[lang][key];
         }
     });
 
-    languagePickEnElement.classList.toggle("language-active", lang === "en");
-    languagePickPlElement.classList.toggle("language-active", lang === "pl");
+    const languagePickEnElement = document.querySelector(".language-pick-en");
+    const languagePickPlElement = document.querySelector(".language-pick-pl");
+
+    languagePickEnElement?.classList.toggle("language-active", lang === "en");
+    languagePickPlElement?.classList.toggle("language-active", lang === "pl");
 
     if (typeof window.updateStatsChartLanguage === "function") {
         window.updateStatsChartLanguage();
     }
+
+    if (typeof window.updateChristmasPlayerLanguage === "function") {
+        window.updateChristmasPlayerLanguage();
+    }
 }
 
-document.getElementById("language-collapsible").addEventListener("click", function() {
+// Udostępniamy funkcje innym skryptom.
+window.changeLanguage = changeLanguage;
+
+// Wywoływane po podmianie zawartości przez Swup.
+window.refreshSiteLanguage = () => {
+    changeLanguage(currentLang);
+};
+
+// ========================================
+// OBSŁUGA PRZEŁĄCZNIKA JĘZYKA
+// ========================================
+
+document.addEventListener("click", event => {
+    if (!event.target.closest("#language-collapsible")) {
+        return;
+    }
+
     changeLanguage(currentLang === "en" ? "pl" : "en");
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+// ========================================
+// PIERWSZE TŁUMACZENIE
+// ========================================
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        changeLanguage(currentLang);
+    }, { once: true });
+} else {
     changeLanguage(currentLang);
-});
+}

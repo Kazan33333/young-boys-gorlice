@@ -1,3 +1,4 @@
+
 import { renderStandingsRows } from "./standingsTable.js";
 import { highlightClub } from "./matchUtils.js";
 import { leagueFixturesData } from "./leagueFixturesData.js";
@@ -5,20 +6,51 @@ import { standingsData } from "./standingsData.js";
 import { seasonMedals } from "./seasonMedals.js";
 import { formatMatchScorers } from "./scorerUtils.js";
 
-document.addEventListener("DOMContentLoaded", function () {
+// ==================================================
+// INICJALIZACJA STRONY TERMINARZA
+// ==================================================
+
+export function initFixturesPage() {
+
+    const fixturesContainer = document.getElementById("fixturesContainer");
 
     const seasonDropdownButton = document.getElementById("fixturesSeasonDropdown");
-    const seasonDropdownItems = document.querySelectorAll(".dropdown-menu .dropdown-item");
+
     const standingsTableBody = document.getElementById("standingsTableBody");
     const seasonTitle = document.getElementById("seasonTitle");
     const medalIcon = document.getElementById("medalIcon");
     const pdfLink = document.getElementById("pdfLink");
+
+    const resultsModalEl = document.getElementById("resultsModal");
+
+    // Zabezpieczenie przed wielokrotną inicjalizacją.
+    if (!fixturesContainer || fixturesContainer.dataset.initialized === "true") {
+        return;
+    }
+
+    fixturesContainer.dataset.initialized = "true";
+
+    // Pobieramy elementy tylko z menu wyboru sezonu terminarza.
+    const seasonDropdownMenu = seasonDropdownButton
+        ?.closest(".dropdown")
+        ?.querySelector(".dropdown-menu");
+
+    const seasonDropdownItems =
+        seasonDropdownMenu?.querySelectorAll(".dropdown-item") || [];
 
     let currentSeason = "2026/27";
     let currentTableIndex = 0;
 
     if (seasonDropdownButton) {
         seasonDropdownButton.textContent = currentSeason;
+    }
+
+    // ==================================================
+    // TŁUMACZENIA
+    // ==================================================
+
+    function t(key) {
+        return window.translations?.[window.currentLang]?.[key] || key;
     }
 
     // ==================================================
@@ -490,7 +522,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             header.innerHTML = `
                 <span data-i18n="round">
-                    ${translations[currentLang]["round"]}
+                    ${t("round")}
                 </span>
 
                 ${roundIndex + 1} - ${date}
@@ -545,15 +577,15 @@ document.addEventListener("DOMContentLoaded", function () {
             thead.innerHTML = `
                 <tr>
                     <th data-i18n="table.hour">
-                        ${translations[currentLang]["table.hour"]}
+                        ${t("table.hour")}
                     </th>
 
                     <th data-i18n="table.match">
-                        ${translations[currentLang]["table.match"]}
+                        ${t("table.match")}
                     </th>
 
                     <th data-i18n="table.score">
-                        ${translations[currentLang]["table.score"]}
+                        ${t("table.score")}
                     </th>
                 </tr>
             `;
@@ -569,11 +601,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const scoreDisplay = match.score
                     ? match.score
-                    : `<span data-i18n="table.toBePlayed">${translations[currentLang]["table.toBePlayed"]}</span>`;
+                    : `<span data-i18n="table.toBePlayed">${t("table.toBePlayed")}</span>`;
 
                 const scorersDisplay = match.scorers
                     ? match.scorers
-                    : `<span data-i18n="table.noData">${translations[currentLang]["table.noData"]}</span>`;
+                    : `<span data-i18n="table.noData">${t("table.noData")}</span>`;
 
                 // Wiersz meczu.
                 const trMatch = document.createElement("tr");
@@ -849,7 +881,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const table = standingsData[currentSeason].tables[currentTableIndex];
 
             infoText.textContent = table.titleKey
-                ? translations[currentLang][table.titleKey]
+                ? t(table.titleKey)
                 : table.title || "";
 
             renderMultiTable(table);
@@ -909,15 +941,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // OTWIERANIE MODALA
     // ==================================================
 
-    if (medalIcon) {
+    if (medalIcon && resultsModalEl) {
 
         medalIcon.addEventListener("click", () => {
 
             loadStandings();
 
-            const modal = new bootstrap.Modal(
-                document.getElementById("resultsModal")
-            );
+            const modalElement = document.getElementById("resultsModal");
+
+            let modal = bootstrap.Modal.getInstance(modalElement);
+
+            if (!modal) {
+                modal = new bootstrap.Modal(modalElement);
+            }
 
             modal.show();
 
@@ -925,4 +961,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-});
+    // ==================================================
+    // PONOWNE TŁUMACZENIE PO WYGENEROWANIU TERMINARZA
+    // ==================================================
+
+    window.refreshSiteLanguage?.();
+
+    console.log("Fixtures page initialized.");
+
+}

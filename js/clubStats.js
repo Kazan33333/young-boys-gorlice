@@ -1,20 +1,54 @@
+
 import { resultsData } from "./resultsData.js";
 import { tournamentResultsData } from "./tournamentsData.js";
 import { leagueFixturesData } from "./leagueFixturesData.js";
 import { formatScorerList, getTeamScorers } from "./scorerUtils.js";
 
-document.addEventListener("DOMContentLoaded", () => {
-    renderClubStats();
-});
-
 const CLUB_NAME = "Young Boys Gorlice";
 
-function renderClubStats() {
+let clubStatsChartInstance = null;
+
+// ==================================================
+// INICJALIZACJA STRONY STATYSTYK
+// ==================================================
+
+export function initClubStatsPage() {
+
+    const statsContainer = document.getElementById("clubStatsCards");
+
+    // Zabezpieczenie przed uruchomieniem na innej podstronie.
+    if (!statsContainer) {
+        return;
+    }
+
+    // Usunięcie starego wykresu z poprzedniej wizyty.
+    if (clubStatsChartInstance) {
+        clubStatsChartInstance.destroy();
+        clubStatsChartInstance = null;
+    }
+
     renderSummaryCards();
     renderResultsChart();
     renderTopScorersTable();
     renderAchievementsCard();
+
+    // Ponowne zastosowanie aktualnego języka.
+    window.refreshSiteLanguage?.();
+
+    console.log("Club stats page initialized.");
 }
+
+// ==================================================
+// TŁUMACZENIA
+// ==================================================
+
+function t(key) {
+    return window.translations?.[window.currentLang]?.[key] || key;
+}
+
+// ==================================================
+// FUNKCJE POMOCNICZE
+// ==================================================
 
 function getMatchTeams(team) {
     if (!team) return [];
@@ -55,9 +89,14 @@ function getClubScorers(match, sourceType = "legacy") {
     return formatScorerList(match.scorers.trim());
 }
 
+// ==================================================
+// WSZYSTKIE MECZE YOUNG BOYS GORLICE
+// ==================================================
+
 function getClubMatches() {
     const allMatches = [];
 
+    // Starsze sezony wyników ligowych.
     Object.entries(resultsData).forEach(([season, games]) => {
 
         if (
@@ -76,10 +115,12 @@ function getClubMatches() {
                 clubScorers: getClubScorers(match),
                 source: season
             });
+
         });
+
     });
 
-    // Nowe sezony z leagueFixturesData.
+    // Nowsze sezony z leagueFixturesData.
     Object.entries(leagueFixturesData).forEach(([season, games]) => {
 
         if (Number(season.split("/")[0]) < 2026) return;
@@ -93,7 +134,9 @@ function getClubMatches() {
                 clubScorers: getClubScorers(match, "league"),
                 source: season
             });
+
         });
+
     });
 
     // Wyniki turniejów.
@@ -108,11 +151,17 @@ function getClubMatches() {
                 clubScorers: getClubScorers(match),
                 source: tournament
             });
+
         });
+
     });
 
     return allMatches;
 }
+
+// ==================================================
+// PARSOWANIE WYNIKÓW
+// ==================================================
 
 function parseScore(score) {
     if (!score) return null;
@@ -129,7 +178,12 @@ function parseScore(score) {
     };
 }
 
+// ==================================================
+// OBLICZANIE GLOBALNYCH STATYSTYK
+// ==================================================
+
 function calculateGlobalStats() {
+
     const stats = {
         matches: 0,
         wins: 0,
@@ -154,6 +208,7 @@ function calculateGlobalStats() {
     stats.seasonsCount = seasons.size;
 
     allMatches.forEach(match => {
+
         const parsed = parseScore(match.score);
 
         if (!parsed) return;
@@ -183,12 +238,18 @@ function calculateGlobalStats() {
         if (gf > stats.maxGoalsInMatch) {
             stats.maxGoalsInMatch = gf;
         }
+
     });
 
     return stats;
 }
 
+// ==================================================
+// KARTY PODSUMOWUJĄCE
+// ==================================================
+
 function renderSummaryCards() {
+
     const container = document.getElementById("clubStatsCards");
 
     if (!container) return;
@@ -226,13 +287,14 @@ function renderSummaryCards() {
             <div class="stat-label" data-i18n="goalsConceded"></div>
         </div>
     `;
-
-    changeLanguage(currentLang);
 }
 
-let clubStatsChartInstance = null;
+// ==================================================
+// WYKRES WYNIKÓW
+// ==================================================
 
 function renderResultsChart() {
+
     const s = calculateGlobalStats();
 
     const ctx = document.getElementById("clubStatsChart");
@@ -240,9 +302,9 @@ function renderResultsChart() {
     if (!ctx) return;
 
     const labels = [
-        translations[currentLang]["wins"],
-        translations[currentLang]["draws"],
-        translations[currentLang]["losses"]
+        t("wins"),
+        t("draws"),
+        t("losses")
     ];
 
     const data = [
@@ -251,13 +313,26 @@ function renderResultsChart() {
         s.losses
     ];
 
-    if (clubStatsChartInstance) {
+    // Aktualizacja istniejącego wykresu.
+    if (
+        clubStatsChartInstance &&
+        clubStatsChartInstance.canvas === ctx
+    ) {
+
         clubStatsChartInstance.data.labels = labels;
         clubStatsChartInstance.data.datasets[0].data = data;
 
         clubStatsChartInstance.update();
+
     } else {
+
+        // Jeśli canvas jest nowy, tworzymy nową instancję.
+        if (clubStatsChartInstance) {
+            clubStatsChartInstance.destroy();
+        }
+
         clubStatsChartInstance = new Chart(ctx, {
+
             type: "pie",
 
             data: {
@@ -289,6 +364,7 @@ function renderResultsChart() {
                     tooltip: {
                         callbacks: {
                             label: function (context) {
+
                                 const data = context.dataset.data;
 
                                 const total = data.reduce(
@@ -314,11 +390,18 @@ function renderResultsChart() {
                     }
                 }
             }
+
         });
+
     }
 }
 
+// ==================================================
+// OSIĄGNIĘCIA
+// ==================================================
+
 function renderAchievementsCard() {
+
     const container = document.getElementById("achievementsCard");
 
     if (!container) return;
@@ -328,7 +411,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/gold-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/gold-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Turniej Futsal - Gorlice 2026</div>
                     <div class="small text-muted" data-i18n="achievement.league"></div>
                     <div class="mt-1" data-i18n="achievement.bronze"></div>
@@ -337,7 +421,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/silver-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/silver-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Liga Futsal - sezon 2019/20</div>
                     <div class="small text-muted" data-i18n="achievement.league"></div>
                     <div class="mt-1" data-i18n="achievement.silver"></div>
@@ -346,7 +431,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/silver-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/silver-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Liga Futsal - sezon 2022/23</div>
                     <div class="small text-muted" data-i18n="achievement.league"></div>
                     <div class="mt-1" data-i18n="achievement.silver"></div>
@@ -355,7 +441,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/bronze-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/bronze-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Liga Futsal - sezon 2025/26</div>
                     <div class="small text-muted" data-i18n="achievement.league"></div>
                     <div class="mt-1" data-i18n="achievement.bronze"></div>
@@ -364,7 +451,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/bronze-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/bronze-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Liga Futsal - sezon 2024/25</div>
                     <div class="small text-muted" data-i18n="achievement.league"></div>
                     <div class="mt-1" data-i18n="achievement.bronze"></div>
@@ -373,7 +461,8 @@ function renderAchievementsCard() {
 
             <div class="col-6 col-md-4">
                 <div class="achievement-tile text-center p-3 h-100">
-                    <img src="images/bronze-medal-static.svg" class="achievement-icon mb-2" alt="">
+                    <img src="images/bronze-medal-static.svg"
+                         class="achievement-icon mb-2" alt="">
                     <div class="fw-bold">OSiR Turniej Małego Pola - Gorlice 2021</div>
                     <div class="small text-muted" data-i18n="achievement.tournament"></div>
                     <div class="mt-1" data-i18n="achievement.bronze"></div>
@@ -382,11 +471,14 @@ function renderAchievementsCard() {
 
         </div>
     `;
-
-    changeLanguage(currentLang);
 }
 
+// ==================================================
+// TABELA NAJLEPSZYCH STRZELCÓW
+// ==================================================
+
 function renderTopScorersTable() {
+
     const tbody = document.getElementById("clubStatsTableBody");
 
     if (!tbody) return;
@@ -396,6 +488,7 @@ function renderTopScorersTable() {
     const scorersMap = {};
 
     allMatches.forEach(match => {
+
         if (!match.clubScorers) return;
 
         const scorersList = match.clubScorers
@@ -403,6 +496,7 @@ function renderTopScorersTable() {
             .map(s => s.trim());
 
         scorersList.forEach(player => {
+
             if (!player) return;
 
             const lowerPlayer = player.toLowerCase();
@@ -431,7 +525,9 @@ function renderTopScorersTable() {
             if (!name || !count) return;
 
             scorersMap[name] = (scorersMap[name] || 0) + count;
+
         });
+
     });
 
     const sortedScorers = Object.entries(scorersMap)
@@ -445,10 +541,18 @@ function renderTopScorersTable() {
             <td>${goals}</td>
         </tr>
     `).join("");
+
 }
 
+// ==================================================
+// AKTUALIZACJA JĘZYKA WYKRESU
+// ==================================================
+
 window.updateStatsChartLanguage = () => {
-    if (clubStatsChartInstance) {
+
+    // Jeśli jesteśmy na stronie statystyk, aktualizujemy wykres.
+    if (document.getElementById("clubStatsChart")) {
         renderResultsChart();
     }
+
 };
