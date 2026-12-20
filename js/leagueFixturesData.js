@@ -143,12 +143,11 @@ export const leagueFixturesData = {
         { date: "06.12.2026 15:30", team: "Young Boys Gorlice - FC Górki", score: "3 - 2", scorers: "D. Głowacki, P. Kukuła, B. Knych - K. Stelmach, sam." },
         { date: "06.12.2026 16:00", team: "FC Kozy - LKS Wójtowa", score: "3 - 5", scorers: "A. Haluch, W. Ziobrowski, J. Barczyk - R. Rybczyk 2, B. Kiełtyka, P. Alibożek, K. Chmiel" },
 
-        { date: "20.12.2026 14:00", team: "Young Boys Gorlice - Aserek Team", score: "6 - 1", scorers: "D. Głowacki 2, M. Nowak, J. Kozioł, J. Paszyński, T. Dynda" },
-        { date: "20.12.2026 14:30", team: "FC Kozy - Silvestria", score: "", scorers: "" },
-        { date: "20.12.2026 15:00", team: "Aserek Team - MK Ubezpieczenia Gorlice", score: "", scorers: "" },
-        { date: "20.12.2026 15:30", team: "Young Boys Gorlice - Silvestria", score: "6 - 0", scorers: "" },
-        { date: "20.12.2026 16:00", team: "FC Kozy - MK Ubezpieczenia Gorlice", score: "", scorers: "" },
-        { date: "20.12.2026 16:30", team: "FC Górki - LKS Wójtowa", score: "", scorers: "" },
+        { date: "20.12.2026 14:00", team: "Young Boys Gorlice - Aserek Team", score: "6 - 1", scorers: "D. Głowacki 2, J. Paszyński, J. Kozioł, M. Nowak, T. Dynda - sam." },
+        { date: "20.12.2026 14:30", team: "FC Kozy - Silvestria", score: "3 - 2", scorers: "M. Dziedzic, W. Ziobrowski, sam. - J. Hajduk 2" },
+        { date: "20.12.2026 15:00", team: "Aserek Team - MK Ubezpieczenia Gorlice", score: "3 - 7", scorers: "K. Sojka 2, K. Karpiński - D. Nosal 4, M. Gąsior 3" },
+        { date: "20.12.2026 15:30", team: "Young Boys Gorlice - Silvestria", score: "6 - 0", scorers: "K. Kazanowski 2, K. Sierant 2, M. Nowak, J. Kozioł - n/a" },
+        { date: "20.12.2026 16:00", team: "FC Kozy - MK Ubezpieczenia Gorlice", score: "1 - 6", scorers: "M. Korona - D. Nosal 4, M. Żmigrodzki, M. Gąsior" },
 
         { date: "03.01.2027 10:00", team: "MK Ubezpieczenia Gorlice - Aserek Team", score: "", scorers: "" },
         { date: "03.01.2027 10:30", team: "Young Boys Gorlice - FC Kozy", score: "", scorers: "" },
