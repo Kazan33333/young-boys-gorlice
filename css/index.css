@@ -661,3 +661,44 @@ th:nth-child(3) { width: 15%; }
         transition: none !important;
     }
 }
+
+/* Dopisz na końcu css/index.css. */
+@media (max-width: 575.98px) {
+    .futsal-nav-item {
+        display: block;
+        width: 100%;
+        flex: 0 0 100%;
+    }
+
+    .futsal-dropdown-toggle {
+        display: flex !important;
+        width: 100%;
+        min-height: 44px;
+        justify-content: space-between;
+        touch-action: manipulation;
+        cursor: pointer;
+    }
+
+    .futsal-submenu {
+        position: static !important;
+        display: block !important;
+        width: 100%;
+        margin: 0 0 4px 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .futsal-nav-item.is-open > .futsal-submenu {
+        /* Wysokość ustawia activePage.js na podstawie zawartości. */
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .futsal-submenu .nav-link {
+        display: block;
+        min-height: 40px;
+        padding: 0.55rem 1rem 0.55rem 1.65rem !important;
+    }
+}

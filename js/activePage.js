@@ -1,6 +1,6 @@
 // ========================================
 // ACTIVE NAVIGATION LINK + FUTSAL SUBMENU
-// Kompatybilne z klasycznym ładowaniem i Swup SPA.
+// Obsługa desktopu, urządzeń dotykowych i Swup SPA.
 // ========================================
 
 function getPageName(pathname = window.location.pathname) {
@@ -12,8 +12,18 @@ function setFutsalMenuOpen(item, isOpen) {
     if (!item) return;
 
     const toggle = item.querySelector(".futsal-dropdown-toggle");
+    const submenu = item.querySelector(".futsal-submenu");
+
     item.classList.toggle("is-open", isOpen);
     toggle?.setAttribute("aria-expanded", String(isOpen));
+
+    // Ustawiamy rzeczywistą wysokość listy. Dzięki temu podmenu
+    // rozwija się także wewnątrz mobilnego Bootstrap collapse.
+    if (submenu) {
+        submenu.style.maxHeight = isOpen
+            ? `${submenu.scrollHeight}px`
+            : "0px";
+    }
 }
 
 window.updateActivePage = function () {
@@ -38,9 +48,7 @@ window.updateActivePage = function () {
             return;
         }
 
-        if (linkUrl.origin !== window.location.origin) {
-            return;
-        }
+        if (linkUrl.origin !== window.location.origin) return;
 
         if (getPageName(linkUrl.pathname) === currentPage) {
             link.classList.add("active-page");
@@ -48,8 +56,6 @@ window.updateActivePage = function () {
         }
     });
 
-    // Gdy aktywną stroną jest Terminarz lub Wyniki,
-    // podświetlamy również Futsal League i otwieramy podmenu.
     const futsalItem = document.querySelector(".futsal-nav-item");
 
     if (futsalItem) {
@@ -65,27 +71,41 @@ window.updateActivePage = function () {
     }
 };
 
-// Rozwijanie / zwijanie Futsal League. Delegacja sprawia,
-// że obsługa pozostaje aktywna po nawigacji Swup.
+// Delegacja w fazie capture: przechwytuje tapnięcie również wtedy,
+// gdy inny listener nawigacji/menu zatrzyma później propagację.
 document.addEventListener("click", event => {
-    const toggle = event.target.closest(".futsal-dropdown-toggle");
+    const target = event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
+
+    if (!target) return;
+
+    const toggle = target.closest(".futsal-dropdown-toggle");
 
     if (toggle) {
+        event.preventDefault();
+
         const item = toggle.closest(".futsal-nav-item");
-        const shouldOpen = !item.classList.contains("is-open");
+        const shouldOpen = !item?.classList.contains("is-open");
+
         setFutsalMenuOpen(item, shouldOpen);
         return;
     }
 
-    // Kliknięcie poza menu zamyka ręcznie rozwinięte podmenu.
     const futsalItem = document.querySelector(".futsal-nav-item");
 
-    if (futsalItem && !futsalItem.contains(event.target)) {
+    if (futsalItem && !futsalItem.contains(target)) {
         setFutsalMenuOpen(futsalItem, false);
     }
+}, true);
+
+// Po zmianie szerokości ekranu przelicz wysokość otwartego podmenu.
+window.addEventListener("resize", () => {
+    const item = document.querySelector(".futsal-nav-item.is-open");
+    if (item) setFutsalMenuOpen(item, true);
 });
 
-// Pierwsze uruchomienie przy zwykłym wejściu na stronę.
+// Pierwsze uruchomienie.
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", window.updateActivePage, {
         once: true
@@ -94,14 +114,13 @@ if (document.readyState === "loading") {
     window.updateActivePage();
 }
 
-// Dodatkowe odświeżenie po rozwinięciu mobilnego menu Bootstrap.
+// Ponowne odświeżenie aktywnej strony po rozwinięciu hamburgera.
 document.addEventListener("shown.bs.collapse", event => {
     if (event.target?.id === "navbarNav") {
         window.updateActivePage();
     }
 });
 
-// Obsługa historii przeglądarki.
 window.addEventListener("popstate", () => {
     window.updateActivePage();
 });
