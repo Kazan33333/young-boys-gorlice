@@ -94,12 +94,6 @@ const MUSIC_TRACKS = [
         src: "music/it-came-upon-a-midnight-clear.mp3",
         artist: "Kevin MacLeod",
         sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100191"
-    },
-    {
-        title: "Wish Background",
-        src: "music/wish-background.mp3",
-        artist: "Kevin MacLeod",
-        sourceUrl: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100391"
     }
 ];
 
