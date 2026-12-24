@@ -494,3 +494,170 @@ th:nth-child(3) { width: 15%; }
 .scorers-content-inner {
     padding: 8px 12px;
 }
+
+/* =====================================================
+   NAVBAR – AKTYWNA STRONA, FUTSAL LEAGUE, TOUCH
+   ===================================================== */
+
+/* Mocniejsze podświetlenie aktywnej strony – także na dotyku,
+   gdzie stan :hover potrafi pozostać po tapnięciu. */
+.navbar .navbar-nav .nav-link.active-page,
+.navbar .navbar-nav .nav-link.active-page:hover,
+.navbar .navbar-nav .nav-link[aria-current="page"],
+.navbar .navbar-nav .futsal-dropdown-toggle.active-page,
+.navbar .navbar-nav .futsal-dropdown-toggle.active-page:hover {
+    color: gold !important;
+}
+
+/* Główny element grupy Futsal League. */
+.futsal-nav-item {
+    position: relative;
+}
+
+.futsal-dropdown-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+}
+
+.futsal-chevron {
+    margin-left: auto;
+    font-size: 0.75rem;
+    transition: transform 0.3s ease;
+}
+
+.futsal-nav-item.is-open .futsal-chevron {
+    transform: rotate(180deg);
+}
+
+/* Podmenu – animowane rozwijanie w dół. */
+.futsal-submenu {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-7px);
+    transform-origin: top;
+    pointer-events: none;
+    transition:
+        max-height 0.38s ease,
+        opacity 0.25s ease,
+        transform 0.35s ease,
+        visibility 0s linear 0.38s;
+}
+
+.futsal-nav-item.is-open > .futsal-submenu {
+    max-height: 120px;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition:
+        max-height 0.38s ease,
+        opacity 0.25s ease,
+        transform 0.35s ease,
+        visibility 0s;
+}
+
+.futsal-submenu li {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.24s ease, transform 0.3s ease;
+}
+
+.futsal-nav-item.is-open .futsal-submenu li {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.futsal-nav-item.is-open .futsal-submenu li:nth-child(2) {
+    transition-delay: 0.07s;
+}
+
+.futsal-submenu .nav-link {
+    padding: 0.48rem 1rem 0.48rem 1.65rem;
+    border-left: 2px solid transparent;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.futsal-submenu .nav-link:hover,
+.futsal-submenu .nav-link.active-page {
+    border-left-color: gold;
+}
+
+/* Desktop: podmenu jako mały panel pod pozycją navbaru. */
+@media (min-width: 576px) {
+    .futsal-submenu {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        z-index: 1100;
+        min-width: 190px;
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        border-radius: 7px;
+        background: #212529;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .futsal-submenu .nav-link {
+        padding-left: 1rem;
+    }
+}
+
+/* Mobile: podmenu pozostaje w układzie rozwijanego navbaru. */
+@media (max-width: 575.98px) {
+    .futsal-nav-item {
+        width: 100%;
+    }
+
+    .futsal-dropdown-toggle {
+        padding-left: 7px !important;
+        padding-right: 7px !important;
+    }
+
+    .futsal-submenu {
+        margin-left: 7px;
+    }
+
+    .futsal-submenu .nav-link {
+        padding-left: 1.5rem;
+    }
+}
+
+/* Na ekranach dotykowych nie zostawiamy tekstowego logo
+   w stanie :hover po tapnięciu. Zachowujemy tylko krótkie
+   wciśnięcie jako informację zwrotną. */
+@media (hover: none) and (pointer: coarse) {
+    a.navbar-brand:hover {
+        background-color: transparent;
+        color: gold !important;
+        transform: none;
+        text-shadow: none;
+        border-top-color: transparent;
+        border-left-color: transparent;
+    }
+
+    a.navbar-brand:active {
+        transform: scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .futsal-submenu,
+    .futsal-submenu li,
+    .futsal-chevron {
+        transition: none !important;
+    }
+}
